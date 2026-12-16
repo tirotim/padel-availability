@@ -348,11 +348,11 @@
       <section id="thursday-17" aria-labelledby="thursday-17-title">
         <h2 class="thursday-title" id="thursday-17-title">Thursday 17 Dec</h2>
         <p class="thursday-note">
-          Who can play Monday and Tuesday, for 6pm, 7pm, and 8pm starts.
+          Padel Match is Monday at 17:30 and 19:00. Padel Social is 27, 28, and 30 December.
           Marks stay in this browser only.
         </p>
-        <h2>Group</h2>
-        <div id="board-group"></div>
+        <h2>Padel Match</h2>
+        <div id="board-padelmatch"></div>
         <h2>Padel Social</h2>
         <div id="board-padelsocial"></div>
       </section>
@@ -519,15 +519,6 @@
           .join("");
       }
 
-      const AVAIL_DAYS = [
-        { id: "mon", label: "Monday 14 Dec" },
-        { id: "tue", label: "Tuesday 15 Dec" },
-      ];
-      const AVAIL_STARTS = [
-        { id: "18", label: "6pm" },
-        { id: "19", label: "7pm" },
-        { id: "20", label: "8pm" },
-      ];
       const AVAIL_PEOPLE = [
         "Tim",
         "Casey",
@@ -539,10 +530,27 @@
         "Stuckey",
       ];
       const AVAIL_BOARDS = [
-        { id: "group", title: "Group" },
-        { id: "padelsocial", title: "Padel Social" },
+        {
+          id: "padelmatch",
+          title: "Padel Match",
+          days: [{ id: "mon", label: "Monday" }],
+          starts: [
+            { id: "1730", label: "17:30" },
+            { id: "1900", label: "19:00" },
+          ],
+        },
+        {
+          id: "padelsocial",
+          title: "Padel Social",
+          days: [
+            { id: "dec27", label: "Sun 27 Dec" },
+            { id: "dec28", label: "Mon 28 Dec" },
+            { id: "dec30", label: "Wed 30 Dec" },
+          ],
+          starts: [{ id: "day", label: "" }],
+        },
       ];
-      const AVAIL_KEY = "padel-local-thu-17-dec";
+      const AVAIL_KEY = "padel-local-thu-17-dec-v2";
 
       function readAvail() {
         try {
@@ -567,41 +575,59 @@
         const marks = readAvail();
         for (const board of AVAIL_BOARDS) {
           const host = document.getElementById(`board-${board.id}`);
-          const head = AVAIL_DAYS.map(
-            (day) =>
-              `<th colspan="${AVAIL_STARTS.length}">${escapeHtml(day.label)}</th>`,
-          ).join("");
-          const times = AVAIL_DAYS.flatMap((day) =>
-            AVAIL_STARTS.map(
-              (start) => `<th scope="col">${escapeHtml(start.label)}</th>`,
-            ),
-          ).join("");
+          const byTime = board.starts.length > 1;
+          const head = byTime
+            ? `<tr><th class="who"></th>${board.days
+                .map(
+                  (day) =>
+                    `<th colspan="${board.starts.length}">${escapeHtml(day.label)}</th>`,
+                )
+                .join("")}</tr>
+               <tr><th class="who">Name</th>${board.days
+                 .flatMap((day) =>
+                   board.starts.map(
+                     (start) => `<th scope="col">${escapeHtml(start.label)}</th>`,
+                   ),
+                 )
+                 .join("")}</tr>`
+            : `<tr><th class="who">Name</th>${board.days
+                .map((day) => `<th scope="col">${escapeHtml(day.label)}</th>`)
+                .join("")}</tr>`;
           const rows = AVAIL_PEOPLE.map((person) => {
-            const cells = AVAIL_DAYS.flatMap((day) =>
-              AVAIL_STARTS.map((start) => {
-                const on = Boolean(marks[availKey(board.id, person, day.id, start.id)]);
-                return `<td><button type="button" class="tick" aria-pressed="${on ? "true" : "false"}" aria-label="${escapeHtml(person)} ${escapeHtml(day.label)} ${escapeHtml(start.label)}" data-board="${board.id}" data-person="${escapeHtml(person)}" data-day="${day.id}" data-start="${start.id}">${on ? "Yes" : ""}</button></td>`;
-              }),
-            ).join("");
+            const cells = board.days
+              .flatMap((day) =>
+                board.starts.map((start) => {
+                  const on = Boolean(
+                    marks[availKey(board.id, person, day.id, start.id)],
+                  );
+                  const when = byTime
+                    ? `${day.label} ${start.label}`
+                    : day.label;
+                  return `<td><button type="button" class="tick" aria-pressed="${on ? "true" : "false"}" aria-label="${escapeHtml(person)} ${escapeHtml(when)}" data-board="${board.id}" data-person="${escapeHtml(person)}" data-day="${day.id}" data-start="${start.id}">${on ? "Yes" : ""}</button></td>`;
+                }),
+              )
+              .join("");
             return `<tr><th class="who" scope="row">${escapeHtml(person)}</th>${cells}</tr>`;
           }).join("");
-          const summary = AVAIL_DAYS.map((day) => {
-            const lines = AVAIL_STARTS.map((start) => {
-              const names = peopleFor(marks, board.id, day.id, start.id);
-              const who = names.length
-                ? escapeHtml(names.join(", "))
-                : `<span class="none">No one yet</span>`;
-              return `<p><span class="when">${escapeHtml(start.label)}</span> — ${who}</p>`;
-            }).join("");
-            return `<h3>${escapeHtml(day.label)}</h3>${lines}`;
-          }).join("");
+          const summary = board.days
+            .map((day) => {
+              const lines = board.starts
+                .map((start) => {
+                  const names = peopleFor(marks, board.id, day.id, start.id);
+                  const who = names.length
+                    ? escapeHtml(names.join(", "))
+                    : `<span class="none">No one yet</span>`;
+                  const when = byTime ? start.label : day.label;
+                  return `<p><span class="when">${escapeHtml(when)}</span> — ${who}</p>`;
+                })
+                .join("");
+              return byTime ? `<h3>${escapeHtml(day.label)}</h3>${lines}` : lines;
+            })
+            .join("");
           host.innerHTML = `<article class="board" aria-label="${escapeHtml(board.title)}">
             <div class="avail-scroll">
               <table class="avail">
-                <thead>
-                  <tr><th class="who"></th>${head}</tr>
-                  <tr><th class="who">Name</th>${times}</tr>
-                </thead>
+                <thead>${head}</thead>
                 <tbody>${rows}</tbody>
               </table>
             </div>
