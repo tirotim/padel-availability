@@ -32,7 +32,21 @@ type SaveBody = {
   response?: string;
   format_choice?: string | null;
   yes_acknowledged?: boolean;
+  poll_id?: string;
 };
+
+const MONDAY_MATCHES = [
+  {
+    id: "2026-12-21",
+    label: "Monday 17:30",
+    sort: "2026-12-21T17:30",
+  },
+  {
+    id: "2026-12-18",
+    label: "Monday 19:00",
+    sort: "2026-12-21T19:00",
+  },
+];
 
 function headers(env: Env, extra?: Record<string, string>) {
   return {
@@ -221,12 +235,23 @@ export async function thursdayBoard(env: Env, playerKey: string) {
     .filter((row) => row.player_key === playerKey && row.slot_date < today)
     .sort((a, b) => b.slot_date.localeCompare(a.slot_date));
 
+  let mondayMatches: Awaited<ReturnType<typeof loadMondayMatches>> = [];
+  let mondayError: string | undefined;
+  try {
+    mondayMatches = await loadMondayMatches(env, playerKey);
+  } catch (err) {
+    mondayError = err instanceof Error ? err.message : String(err);
+    console.error(err);
+  }
+
   return {
     thursdays,
     timezone: env.TIMEZONE || "Europe/London",
     weeks_ahead: Number(env.WEEKS_AHEAD) || 3,
     yes_payment_message: YES_PAYMENT_MESSAGE,
     my_responses: myResponses,
+    monday_matches: mondayMatches,
+    ...(mondayError ? { monday_error: mondayError } : {}),
     played,
     player_schedule: playerKey
       ? {
@@ -242,12 +267,79 @@ export async function thursdayBoard(env: Env, playerKey: string) {
   };
 }
 
+async function loadMondayMatches(env: Env, playerKey: string) {
+  const ids = MONDAY_MATCHES.map((match) => match.id).join(",");
+  const rows = await rest<AvailabilityRow[]>(
+    env,
+    `thursday_availability?slot_date=in.(${ids})&select=player_key,display_name,slot_date,response,format_choice,updated_at`,
+  );
+  return MONDAY_MATCHES.map((match) => {
+    const mine = rows.filter((row) => row.slot_date === match.id);
+    const yesNames = mine
+      .filter((row) => row.response === "yes")
+      .map((row) => row.display_name);
+    const maybeNames = mine
+      .filter((row) => row.response === "maybe")
+      .map((row) => row.display_name);
+    const player = mine.find((row) => row.player_key === playerKey);
+    return {
+      id: match.id,
+      label: match.label,
+      sort: match.sort,
+      yes: yesNames.length,
+      my_response: player?.response ?? "unset",
+      yes_names: yesNames,
+      maybe_names: maybeNames,
+    };
+  });
+}
+
+async function saveMondayMatch(
+  env: Env,
+  body: SaveBody,
+  playerKey: string,
+  displayName: string,
+  response: string,
+) {
+  const matchId = body.poll_id?.trim() ?? "";
+  if (!MONDAY_MATCHES.some((match) => match.id === matchId)) {
+    return { error: "Unknown match" as const };
+  }
+  const now = new Date().toISOString();
+  await rest(env, "thursday_availability?on_conflict=player_key,slot_date", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({
+      player_key: playerKey,
+      display_name: displayName,
+      slot_date: matchId,
+      response,
+      format_choice: null,
+      yes_acknowledged_at: response === "yes" ? now : null,
+      updated_at: now,
+    }),
+  });
+  return thursdayBoard(env, playerKey);
+}
+
 export async function saveThursday(env: Env, body: SaveBody) {
   const playerKey = body.player_key?.trim() ?? "";
   const displayName = body.display_name?.trim() ?? "";
   const slotDate = body.slot_date?.trim() ?? "";
   const response = body.response?.trim() ?? "";
-  if (!playerKey || !displayName || !slotDate || !response) {
+  if (!playerKey || !displayName || !response || (!slotDate && !body.poll_id)) {
+    return { error: "Missing required fields" as const };
+  }
+  if (!["unset", "unavailable", "maybe", "yes"].includes(response)) {
+    return { error: "Invalid response" as const };
+  }
+  if (response === "yes" && body.yes_acknowledged !== true) {
+    return { error: "Confirm Yes before saving" as const };
+  }
+  if (body.poll_id) {
+    return saveMondayMatch(env, body, playerKey, displayName, response);
+  }
+  if (!slotDate) {
     return { error: "Missing required fields" as const };
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(slotDate)) {

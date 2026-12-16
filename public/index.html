@@ -1487,7 +1487,9 @@
       document.getElementById("yes-modal-ok").onclick = async () => {
         document.getElementById("yes-modal").hidden = true;
         if (pendingThursdayYes) {
-          await saveThursdayRow(pendingThursdayYes.date, "yes", null, true);
+          await saveThursdayRow(pendingThursdayYes.date, "yes", null, true, {
+            pollId: pendingThursdayYes.pollId,
+          });
           pendingThursdayYes = null;
         }
       };
@@ -1530,15 +1532,6 @@
       }
 
       const AVAIL_BOARDS = [
-        {
-          id: "padelmatch",
-          title: "Padel Match",
-          days: [{ id: "mon", label: "Monday" }],
-          starts: [
-            { id: "1730", label: "17:30" },
-            { id: "1900", label: "19:00" },
-          ],
-        },
         {
           id: "padelmatch-either",
           title: "Padel Match",
@@ -1645,18 +1638,95 @@
         }
       }
 
-      function thursdayResponseButtons(date, current) {
+      function thursdayResponseButtons(date, current, pollId) {
         const opts = [
           ["unavailable", "Can't"],
           ["maybe", "Maybe"],
           ["yes", "Yes"],
         ];
-        return `<div class="ios-segmented-wrap"><div class="ios-segmented thursday-response-btns" data-date="${date}">${opts
+        const marker = pollId
+          ? `data-poll="${escHtml(pollId)}"`
+          : `data-date="${date}"`;
+        return `<div class="ios-segmented-wrap"><div class="ios-segmented thursday-response-btns" ${marker}>${opts
           .map(
             ([v, label]) =>
               `<button type="button" data-response="${v}" class="${current === v ? "active " + v : ""}">${label}</button>`,
           )
           .join("")}</div></div>`;
+      }
+
+      function mondayMatchCard(match) {
+        const resp = match.my_response || "unset";
+        const statusLabel =
+          resp === "yes"
+            ? "You: Yes"
+            : resp === "maybe"
+              ? "You: Maybe"
+              : resp === "unavailable"
+                ? "You: Can't"
+                : null;
+        const expanded = thursdayExpanded.has(match.id);
+        const yesNames = match.yes_names || [];
+        const maybeNames = match.maybe_names || [];
+        const yesList = yesNames.length
+          ? yesNames
+              .map(
+                (name) =>
+                  `<li><span class="role-tag confirmed">Yes</span>${escHtml(name)}</li>`,
+              )
+              .join("")
+          : '<li class="empty">No Yes yet</li>';
+        const maybeList = maybeNames.length
+          ? `<h5>Maybe</h5><ul class="roster-list">${maybeNames
+              .map(
+                (name) =>
+                  `<li><span class="role-tag maybe">Maybe</span>${escHtml(name)}</li>`,
+              )
+              .join("")}</ul>`
+          : "";
+        return {
+          sort: match.sort,
+          html: `<article class="ios-group poll-date-row" data-date="${escHtml(match.id)}">
+            <div class="date-head">
+              <div class="date-head-text">
+                <span class="poll-label">${escHtml(match.label)}</span>
+                <span class="date-sub">${statusLabel ? statusLabel + " · " : ""}${match.yes} yes</span>
+              </div>
+              <button type="button" class="poll-expand" data-date="${escHtml(match.id)}" aria-expanded="${expanded ? "true" : "false"}" aria-label="Show line-up">
+                <span class="ios-chevron" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="ios-hairline"></div>
+            ${thursdayResponseButtons("", resp, match.id)}
+            <div class="poll-roster" data-date="${escHtml(match.id)}" ${expanded ? "" : "hidden"}>
+              <h5>Yes</h5>
+              <ul class="roster-list">${yesList}</ul>
+              ${maybeList}
+            </div>
+          </article>`,
+        };
+      }
+
+      async function onMondayMatchPick(pollId, response) {
+        const name = playerName();
+        if (!name) {
+          alert("Pick your name top-right first.");
+          return;
+        }
+        const match = (thursdayBoardData?.monday_matches || []).find(
+          (item) => item.id === pollId,
+        );
+        const current = match?.my_response || "unset";
+        if (current === response) {
+          await saveThursdayRow("", "unset", null, false, { pollId });
+          return;
+        }
+        if (response === "yes") {
+          pendingThursdayYes = { date: "", pollId };
+          document.getElementById("yes-modal").hidden = false;
+          return;
+        }
+        await saveThursdayRow("", response, null, false, { pollId });
       }
 
       async function onThursdayResponsePick(date, response) {
@@ -1736,14 +1806,7 @@
                 };
               });
         const extraCards = [
-          {
-            sort: "2026-12-21",
-            html: extraSection(
-              "padelmatch",
-              "Padel Match",
-              "Monday · 17:30 and 19:00",
-            ),
-          },
+          ...(data.monday_matches || []).map((match) => mondayMatchCard(match)),
           {
             sort: "2026-12-27",
             html: extraSection(
@@ -1773,8 +1836,11 @@
         el.querySelectorAll(".thursday-response-btns button").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            const date = btn.closest(".thursday-response-btns")?.dataset.date;
-            if (date) onThursdayResponsePick(date, btn.dataset.response);
+            const wrap = btn.closest(".thursday-response-btns");
+            const pollId = wrap?.dataset.poll;
+            const date = wrap?.dataset.date;
+            if (pollId) onMondayMatchPick(pollId, btn.dataset.response);
+            else if (date) onThursdayResponsePick(date, btn.dataset.response);
           });
         });
         el.querySelectorAll(".date-head").forEach((head) => {
@@ -1826,7 +1892,8 @@
           body: JSON.stringify({
             player_key: playerKey(),
             display_name: name,
-            slot_date: date,
+            slot_date: date || undefined,
+            poll_id: opts.pollId,
             response,
             format_choice,
             yes_acknowledged: yes_acknowledged === true,
