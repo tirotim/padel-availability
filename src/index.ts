@@ -8,6 +8,7 @@ import {
   listMatchedSlots,
   listPlayerNames,
 } from "./supabase";
+import { saveThursday, thursdayBoard } from "./thursday";
 
 type Env = SyncEnv & {
   ASSETS: Fetcher;
@@ -17,6 +18,37 @@ type Env = SyncEnv & {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/api/thursday-board" && request.method === "GET") {
+      try {
+        requireSupabase(env);
+        const board = await thursdayBoard(
+          env,
+          url.searchParams.get("player_key") ?? "",
+        );
+        return json(board);
+      } catch (err) {
+        return json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    }
+
+    if (url.pathname === "/api/thursday-board" && request.method === "PUT") {
+      try {
+        requireSupabase(env);
+        const body = (await request.json()) as Parameters<typeof saveThursday>[1];
+        const saved = await saveThursday(env, body);
+        if ("error" in saved) return json(saved, 400);
+        return json(saved);
+      } catch (err) {
+        return json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    }
 
     if (url.pathname === "/api/health") {
       return json({ ok: true });
