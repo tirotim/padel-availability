@@ -333,8 +333,8 @@ var index_default = {
           listMatchedSlots(env),
           latestPollRun(env),
           getMeta(env, "disclaimers"),
-          listPlayerNames(env),
-          listMatchScores(env)
+          optional(listPlayerNames(env), []),
+          optional(listMatchScores(env), [])
         ]);
         return json({
           venue: env.VENUE_NAME,
@@ -408,6 +408,15 @@ async function handleProtectedSync(request, env) {
   }
 }
 __name(handleProtectedSync, "handleProtectedSync");
+async function optional(task, fallback) {
+  try {
+    return await task;
+  } catch (err) {
+    console.error(err);
+    return fallback;
+  }
+}
+__name(optional, "optional");
 function requireSupabase2(env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase is not configured on this Worker.");

@@ -33,8 +33,8 @@ export default {
           listMatchedSlots(env),
           latestPollRun(env),
           getMeta(env, "disclaimers"),
-          listPlayerNames(env),
-          listMatchScores(env),
+          optional(listPlayerNames(env), [] as string[]),
+          optional(listMatchScores(env), []),
         ]);
         return json({
           venue: env.VENUE_NAME,
@@ -120,6 +120,15 @@ async function handleProtectedSync(
       { error: err instanceof Error ? err.message : String(err) },
       500,
     );
+  }
+}
+
+async function optional<T>(task: Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await task;
+  } catch (err) {
+    console.error(err);
+    return fallback;
   }
 }
 
