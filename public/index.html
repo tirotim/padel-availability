@@ -2,37 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Padel availability</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
-      rel="stylesheet"
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <title>CourtCall</title>
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #0f1419;
-        --surface: #1a222d;
-        --border: #2a3544;
-        --text: #e8eef5;
-        --muted: #8b9cb0;
-        --accent: #3dd68c;
-        --accent-dim: #1e4d38;
-        --warn: #f5a623;
-        --four: #5b9cf5;
-        --six: #c77dff;
-      }
-      @media (prefers-color-scheme: light) {
-        :root {
-          --bg: #f4f7fb;
-          --surface: #ffffff;
-          --border: #d8e0ea;
-          --text: #1a2332;
-          --muted: #5a6b7d;
-          --accent-dim: #d4f5e4;
-        }
+        color-scheme: dark;
+        --bg: #07141c;
+        --court: #0c3d4a;
+        --grouped: #102833;
+        --elevated: #163544;
+        --separator: rgba(200, 245, 74, 0.16);
+        --text: #f4f7f2;
+        --label: #ffffff;
+        --muted: rgba(214, 230, 220, 0.68);
+        --ball: #d6ff4a;
+        --accent: #d6ff4a;
+        --tint: #d6ff4a;
+        --warn: #ffb020;
+        --danger: #ff6b6b;
+        --segment-bg: rgba(7, 20, 28, 0.55);
+        --segment-active: #1a4a38;
+        --radius: 16px;
+        --nav-blur: rgba(7, 20, 28, 0.82);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+        --border: var(--separator);
+        --line: rgba(255, 255, 255, 0.14);
       }
       * {
         box-sizing: border-box;
@@ -40,116 +37,232 @@
       body {
         margin: 0;
         min-height: 100vh;
-        font-family: "DM Sans", system-ui, sans-serif;
-        background: radial-gradient(
-            ellipse 120% 80% at 50% -20%,
-            rgba(61, 214, 140, 0.12),
-            transparent
-          ),
-          var(--bg);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+        background: linear-gradient(180deg, #0a2430 0%, var(--bg) 42%, #061018 100%);
         color: var(--text);
-        line-height: 1.5;
+        line-height: 1.45;
+        letter-spacing: -0.02em;
+        -webkit-font-smoothing: antialiased;
+      }
+      .nav-bar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        padding: max(0.5rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 0.5rem
+          max(1rem, env(safe-area-inset-left, 0px));
+        background: var(--nav-blur);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--separator);
+      }
+      .nav-bar-inner {
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-height: 44px;
+      }
+      .nav-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .nav-brand::before {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f4ffc4, var(--ball) 45%, #8fb81a);
+        box-shadow: 0 0 0 3px rgba(214, 255, 74, 0.18);
       }
       .wrap {
         max-width: 720px;
         margin: 0 auto;
-        padding: 2rem 1.25rem 3rem;
+        padding: 1.25rem max(1.25rem, env(safe-area-inset-right, 0px)) max(2.5rem, env(safe-area-inset-bottom, 0px))
+          max(1.25rem, env(safe-area-inset-left, 0px));
       }
-      header h1 {
-        font-size: 1.75rem;
-        font-weight: 700;
-        margin: 0 0 0.35rem;
-        letter-spacing: -0.02em;
+      .large-title {
+        font-size: clamp(2rem, 8vw, 2.4rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        margin: 1rem 0 0.2rem;
+        line-height: 1.05;
+        color: var(--label);
       }
-      header p {
-        margin: 0;
+      .page-subtitle {
+        margin: 0 0 1.25rem;
+        font-size: 1.0625rem;
         color: var(--muted);
-        font-size: 0.95rem;
+        font-weight: 400;
       }
-      .rules {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin: 1.25rem 0 0.75rem;
-      }
-      .names {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin: 0 0 1.5rem;
-      }
-      .name {
-        font-size: 0.9rem;
-        font-weight: 600;
-        padding: 0.35rem 0.75rem;
-        border-radius: 999px;
-        background: var(--accent-dim);
-        color: var(--text);
-      }
-      .pill {
-        font-size: 0.8rem;
-        font-weight: 600;
-        padding: 0.35rem 0.75rem;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-      }
-      .pill.four {
-        border-color: color-mix(in srgb, var(--four) 50%, var(--border));
-        color: var(--four);
-      }
-      .pill.six {
-        border-color: color-mix(in srgb, var(--six) 50%, var(--border));
-        color: var(--six);
-      }
-      .meta {
-        font-size: 0.85rem;
-        color: var(--muted);
-        margin-bottom: 1.5rem;
-      }
-      .meta strong {
-        color: var(--text);
-      }
-      .score-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        margin-bottom: 1.5rem;
-        overflow: hidden;
-      }
-      .score-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        gap: 0.75rem;
-        align-items: center;
-        padding: 0.85rem 1rem;
-        border-bottom: 1px solid var(--border);
-      }
-      .score-row:last-child {
-        border-bottom: none;
-      }
-      .pair {
-        font-weight: 600;
+      .user-area {
+        position: relative;
+        flex-shrink: 1;
         min-width: 0;
+        max-width: 55%;
       }
-      .pair.right {
-        text-align: right;
+      .name-signin {
+        position: relative;
       }
-      .pair.win {
-        color: var(--accent);
+      .name-signin input {
+        width: min(11rem, 46vw);
+        font-size: max(16px, 1rem);
+        padding: 0.5rem 0.875rem;
+        border-radius: 12px;
+        border: none;
+        background: var(--segment-bg);
+        color: var(--text);
       }
-      .scoreline {
-        font-variant-numeric: tabular-nums;
-        font-weight: 700;
-        letter-spacing: 0.06em;
+      .name-suggestions {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        margin: 0;
+        padding: 0.375rem;
+        list-style: none;
+        min-width: 11rem;
+        background: var(--elevated);
+        border-radius: 14px;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+        z-index: 50;
+        max-height: 14rem;
+        overflow: auto;
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+      }
+      .name-suggestions li button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        font-size: 1.0625rem;
+        padding: 0.625rem 0.75rem;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .name-suggestions li button:active {
+        background: var(--segment-bg);
+      }
+      .user-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        background: rgba(214, 255, 74, 0.12);
+        color: var(--ball);
+        font: inherit;
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 0.375rem 0.875rem 0.375rem 0.375rem;
+        min-height: 36px;
+        border-radius: 999px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .user-chip::before {
+        content: attr(data-initial);
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f4ffc4, var(--ball) 46%, #7ea314);
+        color: #fff;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0;
+        flex-shrink: 0;
+      }
+      .user-chip-label {
+        padding-right: 0.125rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
+        max-width: 7.5rem;
       }
-      section h2 {
-        font-size: 0.75rem;
+      .user-menu-panel {
+        position: fixed;
+        z-index: 80;
+        width: min(20rem, calc(100vw - 1.5rem));
+        max-height: min(70vh, 22rem);
+        overflow: auto;
+        background: var(--elevated);
+        border-radius: 14px;
+        padding: 0.875rem 1rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+        -webkit-overflow-scrolling: touch;
+      }
+      .user-menu-panel[hidden] {
+        display: none;
+      }
+      .user-menu-panel h4 {
+        margin: 0 0 0.5rem;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .user-menu-panel ul {
+        list-style: none;
+        margin: 0 0 0.75rem;
+        padding: 0;
+        font-size: 0.88rem;
+      }
+      .user-menu-panel li {
+        padding: 0.25rem 0;
+      }
+      .user-menu-panel .muted {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .user-menu-switch {
+        font-size: 0.78rem;
+        border: none;
+        background: none;
+        color: var(--muted);
+        cursor: pointer;
+        text-decoration: underline;
+        padding: 0;
+      }
+      .poll-section {
+        margin-top: 0.5rem;
+      }
+      .ios-section-label {
+        font-size: 0.8125rem;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
+        color: var(--ball);
+        margin: 1.75rem 0 0.65rem 0.15rem;
+      }
+      .played-card {
+        background: var(--grouped);
+        border: 1px solid rgba(214, 255, 74, 0.14);
+        border-radius: var(--radius);
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.65rem;
+        box-shadow: var(--shadow);
+      }
+      .played-card h3 {
+        margin: 0 0 0.25rem;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .played-card p {
+        margin: 0;
         color: var(--muted);
-        margin: 0 0 0.75rem;
+        font-size: 0.9375rem;
       }
       .day-group {
         background: var(--surface);
@@ -207,26 +320,31 @@
         padding: 2rem 1rem;
         text-align: center;
         color: var(--muted);
-        background: var(--surface);
-        border: 1px dashed var(--border);
-        border-radius: 12px;
+        background: var(--grouped);
+        border-radius: var(--radius);
+        font-size: 0.9375rem;
       }
       .disclaimers {
         margin-top: 2rem;
-        padding: 1rem 1.1rem;
-        border-radius: 12px;
-        border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
-        background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+        padding: 0;
       }
       .disclaimers h2 {
-        color: var(--warn);
-        margin-bottom: 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 400;
+        color: var(--muted);
+        margin: 0 0 0.5rem 1rem;
+        text-transform: none;
+        letter-spacing: -0.01em;
       }
       .disclaimers ul {
+        background: var(--grouped);
+        border-radius: var(--radius);
+        padding: 0.875rem 1rem 0.875rem 1.25rem;
         margin: 0;
-        padding-left: 1.1rem;
-        font-size: 0.88rem;
+        box-shadow: var(--shadow);
+        font-size: 0.9375rem;
         color: var(--muted);
+        line-height: 1.45;
       }
       .disclaimers li {
         margin-bottom: 0.45rem;
@@ -238,135 +356,843 @@
         border-radius: 8px;
         border: 1px solid #7f1d1d;
       }
-      .thursday-title {
-        font-size: 1.15rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        text-transform: none;
-        color: var(--text);
-        margin: 0 0 0.25rem;
+      .card {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 0;
+        box-shadow: none;
       }
-      .thursday-note {
-        margin: 0 0 1rem;
+      .card h3 {
+        margin: 0 0 0.75rem;
+        font-size: 1rem;
+      }
+      .form-grid {
+        display: grid;
+        gap: 0.75rem;
+      }
+      label {
+        display: grid;
+        gap: 0.35rem;
+        font-size: 0.85rem;
         color: var(--muted);
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        padding: 0.5rem 0.65rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button.primary {
+        background: var(--ball);
+        color: #10210a;
+        border: none;
+        border-radius: 999px;
+        padding: 0.7rem 1rem;
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+      }
+      button.ghost {
+        background: transparent;
+        border: none;
+        color: var(--ball);
+        font-weight: 600;
+        font-size: 1rem;
+      }
+      .response-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .player-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+        align-items: start;
+      }
+      .player-row:last-child {
+        border-bottom: none;
+      }
+      .player-meta {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .in-line {
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.75rem;
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        z-index: 100;
+      }
+      .modal-backdrop[hidden] {
+        display: none;
+      }
+      .modal {
+        max-width: 420px;
+        width: 100%;
+        background: var(--grouped);
+        border: none;
+        border-radius: 14px;
+        padding: 1.25rem 1.25rem 1rem;
+      }
+      .modal h3 {
+        text-align: center;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        margin: 0 0 0.5rem;
+      }
+      .modal-actions {
+        flex-direction: column-reverse;
+        gap: 0;
+        margin-top: 1.25rem;
+      }
+      .modal-actions button {
+        width: 100%;
+        min-height: 44px;
+      }
+      .modal-actions .ghost {
+        margin-top: 0.35rem;
+      }
+      .modal p {
+        font-size: 0.9375rem;
+        color: var(--muted);
+        text-align: center;
+        margin: 0;
+      }
+      .rules-list {
+        text-align: left;
+        margin: 0.75rem 0 0;
+        padding-left: 1.2rem;
+        color: var(--text);
+        font-size: 0.9375rem;
+        line-height: 1.4;
+      }
+      .rules-list li {
+        margin: 0.55rem 0;
+      }
+      .ios-footnote {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin: 0 0 1rem;
+        line-height: 1.45;
+        padding: 0 0.25rem;
+      }
+      .ios-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .ios-group {
+        background: linear-gradient(180deg, rgba(214, 255, 74, 0.08), transparent 42px),
+          var(--grouped);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(214, 255, 74, 0.14);
+      }
+      .date-head {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1rem 0.75rem;
+        min-height: 56px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .date-head-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .poll-label {
+        display: block;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        letter-spacing: -0.022em;
+        color: var(--label);
+      }
+      .date-sub {
+        display: block;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        margin-top: 0.125rem;
+        font-weight: 400;
+      }
+      .poll-votes {
+        font-size: 0.9375rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .ios-hairline {
+        height: 0.5px;
+        background: var(--separator);
+        margin: 0;
+      }
+      .ios-segmented-wrap {
+        padding: 0.75rem 1rem 1rem;
+      }
+      .ios-segmented,
+      .thursday-response-btns {
+        display: flex;
+        gap: 0;
+        padding: 3px;
+        background: var(--segment-bg);
+        border-radius: 10px;
+      }
+      .ios-segmented button,
+      .thursday-response-btns button {
+        flex: 1;
+        margin: 0;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.15;
+        padding: 0.5rem 0.35rem;
+        min-height: 36px;
+        border-radius: 8px;
+        transition:
+          background 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
+          color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .ios-segmented button.active,
+      .thursday-response-btns button.active {
+        background: var(--segment-active);
+        color: var(--label);
+        box-shadow:
+          0 3px 8px rgba(0, 0, 0, 0.12),
+          0 1px 1px rgba(0, 0, 0, 0.08);
+        font-weight: 600;
+      }
+      .thursday-response-btns button.active.yes {
+        background: var(--ball);
+        color: #10210a;
+      }
+      .thursday-response-btns button.active.maybe {
+        background: #3a2a10;
+        color: var(--warn);
+      }
+      .thursday-response-btns button.active.unavailable {
+        background: #3a1618;
+        color: #ffb4b4;
+      }
+      .poll-expand {
+        flex-shrink: 0;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        width: 44px;
+        height: 44px;
+        margin: -0.5rem -0.65rem -0.5rem 0;
+        padding: 0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ios-chevron {
+        width: 7px;
+        height: 12px;
+        opacity: 0.35;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1 1l6 5.5L1 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1 1l6 5.5L1 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+        transform: rotate(90deg);
+        transition: transform 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+      }
+      .poll-expand {
+        color: var(--muted);
+      }
+      .poll-expand[aria-expanded="true"] .ios-chevron {
+        transform: rotate(-90deg);
+        opacity: 0.5;
+      }
+      .poll-roster {
+        padding: 0.25rem 1rem 1.125rem;
+        border-top: 0.5px solid var(--separator);
+        background: color-mix(in srgb, var(--bg) 35%, var(--grouped));
+      }
+      .roster-format {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin: 0.875rem 0 0.625rem;
+        line-height: 1.35;
+      }
+      .poll-roster h5 {
+        margin: 0.75rem 0 0.375rem;
+        font-size: 0.8125rem;
+        font-weight: 400;
+        color: var(--muted);
+        text-transform: none;
+        letter-spacing: -0.01em;
+      }
+      .roster-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .roster-list li {
+        font-size: 1.0625rem;
+        padding: 0.625rem 0;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        border-bottom: 0.5px solid var(--separator);
+      }
+      .roster-list li:last-child {
+        border-bottom: none;
+      }
+      .roster-list li.empty {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .role-tag {
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .role-tag.confirmed {
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--accent);
+      }
+      .role-tag.backup {
+        background: color-mix(in srgb, var(--warn) 18%, transparent);
+        color: var(--warn);
+      }
+      .role-tag.maybe {
+        background: var(--segment-bg);
+        color: var(--muted);
+      }
+      .confirm-yes,
+      .rules-link {
+        margin-top: 0.65rem;
+        font-size: 0.82rem;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--ball);
+        cursor: pointer;
+        text-decoration: underline;
+        font-weight: 600;
+      }
+      .why-note {
+        margin: 0.75rem 0 0;
+        font-size: 0.875rem;
+        line-height: 1.4;
+        color: var(--text);
+      }
+      .person-meta {
+        margin-left: auto;
+        font-size: 0.75rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .demo-swiper-wrap {
+        margin: 0 0 1.5rem;
+        border-radius: var(--radius);
+        background: var(--grouped);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .demo-swiper-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 0.75rem 0.35rem;
         font-size: 0.88rem;
       }
-      .board {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        margin-bottom: 0.75rem;
-        overflow: hidden;
+      .demo-swiper-close {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0.15rem 0.35rem;
       }
-      .avail-scroll {
+      .demo-swiper {
+        overflow: hidden;
+        touch-action: pan-y;
+        cursor: grab;
+        user-select: none;
+      }
+      .demo-swiper.is-dragging {
+        cursor: grabbing;
+      }
+      .demo-track {
+        display: flex;
+        transition: transform 0.32s ease;
+        will-change: transform;
+      }
+      .demo-track.no-transition {
+        transition: none;
+      }
+      .demo-slide {
+        flex: 0 0 100%;
+        min-width: 100%;
+        padding: 0 0.85rem 0.75rem;
+        box-sizing: border-box;
+      }
+      .demo-caption {
+        margin: 0 0 0.55rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .demo-mini {
+        pointer-events: none;
+        font-size: 0.9rem;
+      }
+      .demo-mini .poll-option {
+        padding: 0.55rem 0.65rem;
+        grid-template-columns: auto 1fr auto;
+      }
+      .demo-pulse {
+        animation: demo-pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes demo-pulse {
+        0%,
+        100% {
+          box-shadow: inset 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+        }
+        50% {
+          box-shadow: inset 0 0 0 2px var(--accent);
+        }
+      }
+      .demo-arrow {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .demo-swiper-foot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0 0.75rem 0.65rem;
+      }
+      .demo-nav {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        width: 2rem;
+        height: 2rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+      .demo-nav:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .demo-dots {
+        display: flex;
+        gap: 0.35rem;
+      }
+      .demo-dot {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 999px;
+        border: none;
+        padding: 0;
+        background: var(--border);
+        cursor: pointer;
+      }
+      .demo-dot.active {
+        background: var(--accent);
+        width: 1.1rem;
+      }
+      .demo-swipe-hint {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-left: 0.25rem;
+      }
+      .demo-show-btn {
+        margin: 0 0 0.75rem;
+        font-size: 0.9375rem;
+        padding: 0.625rem 1rem;
+        min-height: 44px;
+        border-radius: 12px;
+        border: none;
+        background: var(--grouped);
+        color: var(--ball);
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      @media (max-width: 520px) {
+        .site-header p {
+          display: none;
+        }
+        .ios-footnote {
+          margin-left: 0.25rem;
+          margin-right: 0.25rem;
+        }
+        .ios-section-label {
+          margin-left: 0.25rem;
+        }
+        .ios-segmented button,
+        .thursday-response-btns button {
+          font-size: 0.75rem;
+          padding: 0.5rem 0.15rem;
+        }
+        .poll-roster {
+          padding: 0 0.875rem 0.875rem;
+        }
+        .name-suggestions {
+          left: 0;
+          right: 0;
+          min-width: unset;
+        }
+      }
+      fieldset.radio-group {
+        border: none;
+        margin: 0 0 0.5rem;
+        padding: 0;
+      }
+      fieldset.radio-group legend {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+        padding: 0;
+      }
+      .radio-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+      }
+      .radio-options label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.88rem;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .radio-options input {
+        accent-color: var(--accent);
+      }
+      .extra-head {
+        padding: 0.875rem 1rem 0.75rem;
+      }
+      .extra-card .avail-scroll {
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
       }
       table.avail {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.82rem;
+        font-size: 0.8125rem;
       }
       table.avail th,
       table.avail td {
-        padding: 0.4rem 0.3rem;
+        padding: 0.4rem 0.35rem;
         text-align: center;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 0.5px solid var(--separator);
         white-space: nowrap;
       }
-      table.avail tr:last-child td {
-        border-bottom: none;
-      }
-      table.avail th {
-        color: var(--muted);
-        font-weight: 600;
-        font-size: 0.72rem;
-      }
-      table.avail .who {
+      table.avail th.who {
         text-align: left;
-        font-weight: 600;
         position: sticky;
         left: 0;
-        background: var(--surface);
-        min-width: 5.5rem;
+        background: var(--grouped);
+        padding-left: 1rem;
+        font-weight: 600;
+        z-index: 1;
+      }
+      table.avail thead th {
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 600;
       }
       button.tick {
-        width: 2.4rem;
-        height: 1.8rem;
+        min-width: 2.6rem;
+        min-height: 32px;
+        border: none;
         border-radius: 8px;
-        border: 1px solid var(--border);
-        background: transparent;
-        color: var(--muted);
-        font: inherit;
-        font-size: 0.75rem;
+        background: var(--segment-bg);
+        color: var(--ball);
         font-weight: 700;
-        cursor: pointer;
+        font-size: 0.75rem;
       }
       button.tick[aria-pressed="true"] {
-        background: var(--accent-dim);
-        color: var(--accent);
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+        background: var(--ball);
+        color: #10210a;
       }
-      .slot-summary {
-        padding: 0.75rem 1rem 0.9rem;
-        border-top: 1px solid var(--border);
+      .extra-summary {
+        padding: 0.75rem 1rem 1rem;
       }
-      .slot-summary h3 {
-        margin: 0.65rem 0 0.25rem;
+      .extra-summary h3 {
+        margin: 0.55rem 0 0.2rem;
         font-size: 0.75rem;
         letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--muted);
       }
-      .slot-summary h3:first-child {
+      .extra-summary h3:first-child {
         margin-top: 0;
       }
-      .slot-summary p {
+      .extra-summary p {
         margin: 0.15rem 0;
-        font-size: 0.88rem;
+        font-size: 0.9rem;
       }
-      .slot-summary .when {
+      .extra-summary .when {
         font-weight: 600;
       }
-      .slot-summary .none {
+      .extra-summary .none {
         color: var(--muted);
+      }
+      .score-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 0.5rem;
+        align-items: center;
+        margin-top: 0.35rem;
+        font-size: 0.9375rem;
+      }
+      .score-row span:last-child {
+        text-align: right;
+      }
+      .score-row .win {
+        color: var(--ball);
+        font-weight: 700;
+      }
+      .scoreline {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
       }
     </style>
   </head>
   <body>
+    <header class="nav-bar">
+      <div class="nav-bar-inner">
+        <span class="nav-brand">CourtCall</span>
+        <div class="user-area">
+          <div class="name-signin" id="name-signin">
+            <input
+              id="player-name"
+              type="text"
+              autocomplete="off"
+              autocapitalize="words"
+              placeholder="Name"
+              aria-label="Your name"
+            />
+            <ul class="name-suggestions" id="name-suggestions" hidden></ul>
+          </div>
+          <button
+            type="button"
+            class="user-chip"
+            id="user-menu-btn"
+            hidden
+            aria-haspopup="true"
+            aria-expanded="false"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <div class="user-menu-panel" id="user-menu-panel" hidden></div>
     <div class="wrap">
-      <header>
-        <h1 id="venue">Padel availability</h1>
-        <p>Open slots matching your group rules for the coming weeks.</p>
-      </header>
-      <div class="rules" id="rules"></div>
-      <div class="names" id="names"></div>
-      <p class="meta" id="meta">Loading…</p>
-      <section>
-        <h2>Match week</h2>
-        <div id="scores"></div>
+      <section class="poll-section">
+        <div class="card">
+          <button type="button" class="demo-show-btn" id="demo-show" hidden>
+            Show how it works
+          </button>
+          <div class="demo-swiper-wrap" id="demo-swiper-wrap">
+            <div class="demo-swiper-head">
+              <strong>How it works</strong>
+              <button
+                type="button"
+                class="demo-swiper-close"
+                id="demo-swiper-close"
+                aria-label="Hide demo"
+              >
+                ×
+              </button>
+            </div>
+            <div class="demo-swiper" id="demo-swiper">
+              <div class="demo-track" id="demo-track">
+                <div class="demo-slide">
+                  <p class="demo-caption">
+                    <span class="demo-arrow">Swipe →</span> Pick
+                    <strong>Can’t</strong>, <strong>Maybe</strong>, or
+                    <strong>Yes</strong> for each Thursday.
+                  </p>
+                  <div class="demo-mini ios-segmented-wrap">
+                    <div class="ios-segmented demo-pulse">
+                      <button type="button">Can't</button>
+                      <button type="button" class="active maybe">Maybe</button>
+                      <button type="button">Yes</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="demo-slide">
+                  <p class="demo-caption">
+                    Tap <strong>▾</strong> to expand and see everyone’s names.
+                  </p>
+                  <div class="demo-mini ios-group">
+                    <div class="date-head">
+                      <div class="date-head-text">
+                        <span class="poll-label">Thu 6 Nov</span>
+                        <span class="date-sub">Matt: Maybe · 1 yes</span>
+                      </div>
+                      <span class="ios-chevron demo-pulse" aria-hidden="true"></span>
+                    </div>
+                      <div class="poll-roster" style="border-top: 0.5px solid var(--separator)">
+                        <p class="roster-format">
+                          4 players · 60 min · 12 days away
+                        </p>
+                        <h5>Confirmed Yes (4 spots)</h5>
+                        <ul class="roster-list">
+                          <li>
+                            <span class="role-tag confirmed">Confirmed</span>
+                            Tim
+                          </li>
+                          <li>
+                            <span class="role-tag confirmed">Confirmed</span>
+                            Stuckey
+                          </li>
+                        </ul>
+                        <h5>Maybe</h5>
+                        <ul class="roster-list">
+                          <li>
+                            <span class="role-tag maybe">Maybe</span> Matt
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                </div>
+                <div class="demo-slide">
+                  <p class="demo-caption">
+                    <strong>Yes</strong> fills confirmed spots first (priority
+                    rules). <span class="role-tag backup">Backup</span> is 5th
+                    Yes when we stay on 4×60.
+                  </p>
+                  <div class="demo-mini">
+                    <ul class="roster-list">
+                      <li>
+                        <span class="role-tag confirmed">Confirmed</span> Tim
+                      </li>
+                      <li>
+                        <span class="role-tag confirmed">Confirmed</span> Stuckey
+                      </li>
+                      <li>
+                        <span class="role-tag confirmed">Confirmed</span> Spike
+                      </li>
+                      <li>
+                        <span class="role-tag confirmed">Confirmed</span> Dave
+                      </li>
+                      <li>
+                        <span class="role-tag backup">Backup</span> Joe
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="demo-slide">
+                  <p class="demo-caption">
+                    <strong>≤ 7 days out:</strong> always 4×60 — extras stay
+                    backup.<br />
+                    <strong>&gt; 7 days</strong> and <strong>6+ Yes:</strong> we
+                    may switch to <strong>6×90</strong> (top 6 confirmed).
+                  </p>
+                  <div class="demo-mini wa-poll">
+                    <div class="poll-roster" style="border-top: none">
+                      <p class="roster-format">
+                        May switch to 6 players · 90 min (6+ Yes, more than 7
+                        days away)
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="demo-swiper-foot">
+              <button
+                type="button"
+                class="demo-nav"
+                id="demo-prev"
+                aria-label="Previous"
+              >
+                ‹
+              </button>
+              <div class="demo-dots" id="demo-dots"></div>
+              <button
+                type="button"
+                class="demo-nav"
+                id="demo-next"
+                aria-label="Next"
+              >
+                ›
+              </button>
+              <span class="demo-swipe-hint">Swipe</span>
+            </div>
+          </div>
+          <div id="thursday-board">Loading…</div>
+          <div id="played-history"></div>
+        </div>
       </section>
-      <section id="thursday-17" aria-labelledby="thursday-17-title">
-        <h2 class="thursday-title" id="thursday-17-title">Thursday 17 Dec</h2>
-        <p class="thursday-note">
-          Tick every day you are available. Padel Match on Monday is 17:30 and 19:00.
-          The other Padel Match is 28 or 29 December. Padel Social is 27, 28, and 30 December.
-          Marks stay in this browser only.
-        </p>
-        <h2>Padel Match</h2>
-        <div id="board-padelmatch"></div>
-        <h2>Padel Match, 28 or 29 Dec</h2>
-        <div id="board-padelmatch-either"></div>
-        <h2>Padel Social</h2>
-        <div id="board-padelsocial"></div>
-      </section>
-      <section>
-        <h2>Matching slots</h2>
-        <div id="list"></div>
-      </section>
-      <section class="disclaimers">
-        <h2>Cancellation disclaimers</h2>
-        <ul id="disclaimers"></ul>
-      </section>
+      <div class="modal-backdrop" id="rules-modal" hidden>
+        <div class="modal" role="dialog" aria-labelledby="rules-modal-title">
+          <h3 id="rules-modal-title">Priority rules</h3>
+          <ol class="rules-list" id="rules-modal-text">
+            <li>Yes ranks above Maybe.</li>
+            <li>2 or more games in the last 2 weeks ranks above a later Yes.</li>
+            <li>In the same recent-play group, the earlier Yes ranks first.</li>
+            <li>The first 4 are confirmed. The 5th Yes is backup.</li>
+            <li>More than 7 days away, with 6 or more Yes, the first 6 are confirmed.</li>
+          </ol>
+          <div class="modal-actions">
+            <button type="button" class="primary" id="rules-modal-ok">
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-backdrop" id="yes-modal" hidden>
+        <div class="modal" role="dialog" aria-labelledby="yes-modal-title">
+          <h3 id="yes-modal-title">Confirm Yes</h3>
+          <p id="yes-modal-text"></p>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="yes-modal-cancel">
+              Cancel
+            </button>
+            <button type="button" class="primary" id="yes-modal-ok">
+              I understand
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
     <script>
       const fmtDate = (iso, tz) =>
@@ -384,154 +1210,325 @@
           minute: "2-digit",
         }).format(new Date(iso));
 
-      function escapeHtml(value) {
-        return String(value)
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;");
-      }
-
-      function renderRules(rules) {
-        const el = document.getElementById("rules");
-        el.innerHTML = rules
-          .map((r) => {
-            const cls = r.players === 4 ? "four" : "six";
-            return `<span class="pill ${cls}">${escapeHtml(r.label)}</span>`;
-          })
-          .join("");
-      }
-
-      function renderNames(names) {
-        const el = document.getElementById("names");
-        el.innerHTML = (names || [])
-          .map((name) => `<span class="name">${escapeHtml(name)}</span>`)
-          .join("");
-      }
-
-      function fmtMatchDate(date) {
-        const [year, month, day] = date.split("-").map(Number);
-        return new Intl.DateTimeFormat(undefined, {
-          weekday: "long",
-          day: "numeric",
-          month: "short",
-        }).format(new Date(year, month - 1, day));
-      }
-
-      function pairLabel(names) {
-        return (names || []).map((name) => escapeHtml(name)).join(" + ");
-      }
-
-      function renderScores(scores) {
-        const el = document.getElementById("scores");
-        if (!scores?.length) {
-          el.innerHTML =
-            '<div class="empty">No match scores for this week yet.</div>';
-          return;
-        }
-        const byDate = new Map();
-        for (const score of scores) {
-          if (!byDate.has(score.match_date)) byDate.set(score.match_date, []);
-          byDate.get(score.match_date).push(score);
-        }
-        el.innerHTML = [...byDate.entries()]
-          .map(([date, games]) => {
-            const rows = games
-              .slice()
-              .sort((a, b) => a.game_number - b.game_number)
-              .map((game) => {
-                const aWin = game.score_a > game.score_b;
-                const bWin = game.score_b > game.score_a;
-                return `<div class="score-row">
-                  <div class="pair${aWin ? " win" : ""}">${pairLabel(game.side_a)}</div>
-                  <div class="scoreline">${game.score_a} – ${game.score_b}</div>
-                  <div class="pair right${bWin ? " win" : ""}">${pairLabel(game.side_b)}</div>
-                </div>`;
-              })
-              .join("");
-            return `<article class="score-card"><div class="day-head">${fmtMatchDate(date)}</div>${rows}</article>`;
-          })
-          .join("");
-      }
-
-      function groupByDate(slots, tz) {
-        const map = new Map();
-        for (const s of slots) {
-          const key = s.slot_date;
-          if (!map.has(key)) map.set(key, []);
-          map.get(key).push(s);
-        }
-        return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
-      }
-
-      async function load() {
-        const res = await fetch("/api/availability");
-        const data = await res.json();
-        if (!res.ok) {
-          document.getElementById("list").innerHTML =
-            `<div class="err">${data.error || "Failed to load"}</div>`;
-          return;
-        }
-
-        document.getElementById("venue").textContent = data.venue || "Padel";
-        renderRules(data.rules || []);
-        renderNames(data.names || []);
-        renderScores(data.scores || []);
-
-        const lp = data.lastPoll;
-        const polled = lp?.finished_at
-          ? new Date(lp.finished_at).toLocaleString()
-          : "never";
-        document.getElementById("meta").innerHTML =
-          `<strong>${data.slots.length}</strong> slots · last poll ${polled}` +
-          (lp?.error ? ` · <span style="color:#f87171">error: ${lp.error}</span>` : "") +
-          ` · next ${data.weeksAhead} week(s)` +
-          (data.weekendsOnly ? " (weekends only)" : "");
-
-        const ul = document.getElementById("disclaimers");
-        ul.innerHTML = (data.disclaimers || [])
-          .map((d) => `<li>${d}</li>`)
-          .join("");
-
-        const list = document.getElementById("list");
-        if (!data.slots.length) {
-          list.innerHTML =
-            '<div class="empty">No 60‑minute or 90‑minute slots in range right now. Sync again when your venue feed updates.</div>';
-          return;
-        }
-
-        const groups = groupByDate(data.slots, data.timezone);
-        list.innerHTML = groups
-          .map(([date, slots]) => {
-            const label = fmtDate(slots[0].starts_at, data.timezone);
-            const rows = slots
-              .map((s) => {
-                const cls = s.players === 4 ? "four" : "six";
-                const court = s.court_label || `Court ${s.resource_id.slice(0, 8)}…`;
-                return `<li class="slot">
-                  <div>
-                    <div class="slot-time">${fmtTime(s.starts_at, data.timezone)} · ${s.duration_minutes} min</div>
-                    <div class="slot-sub">${court}${s.price ? " · " + s.price : ""}</div>
-                  </div>
-                  <span class="badge ${cls}">${s.players} players</span>
-                </li>`;
-              })
-              .join("");
-            return `<article class="day-group"><div class="day-head">${label}</div><ul class="slots">${rows}</ul></article>`;
-          })
-          .join("");
-      }
-
-      const AVAIL_PEOPLE = [
+      const ROSTER = [
         "Tim",
-        "Casey",
+        "Stuckey",
         "Spike",
         "Matt",
-        "Chris",
         "Dave",
+        "Aled",
+        "Casey",
+        "Chris",
         "Joe",
-        "Stuckey",
       ];
+
+      function rosterKeyForName(name) {
+        const t = name.trim();
+        if (!t) return null;
+        const hit = ROSTER.find((n) => n.toLowerCase() === t.toLowerCase());
+        return hit ? `player:${hit.toLowerCase()}` : null;
+      }
+
+      function playerKey() {
+        return localStorage.getItem("padelPlayerKey") || "";
+      }
+
+      function playerName() {
+        return localStorage.getItem("padelPlayerName") || "";
+      }
+
+      function savePlayerIdentity(name) {
+        const key = rosterKeyForName(name);
+        if (!key) return false;
+        const canonical =
+          ROSTER.find((n) => n.toLowerCase() === name.trim().toLowerCase()) ||
+          name.trim();
+        localStorage.setItem("padelPlayerName", canonical);
+        localStorage.setItem("padelPlayerKey", key);
+        syncUserChrome();
+        loadThursdayBoard();
+        return true;
+      }
+
+      function clearPlayerIdentity() {
+        localStorage.removeItem("padelPlayerName");
+        localStorage.removeItem("padelPlayerKey");
+        syncUserChrome();
+      }
+
+      function syncUserChrome() {
+        const name = playerName();
+        const key = playerKey();
+        const signin = document.getElementById("name-signin");
+        const chip = document.getElementById("user-menu-btn");
+        const input = document.getElementById("player-name");
+        const valid = name && key && rosterKeyForName(name) === key;
+        if (valid) {
+          signin.hidden = true;
+          chip.hidden = false;
+          chip.dataset.initial = name.charAt(0).toUpperCase();
+          let label = chip.querySelector(".user-chip-label");
+          if (!label) {
+            label = document.createElement("span");
+            label.className = "user-chip-label";
+            chip.appendChild(label);
+          }
+          label.textContent = name;
+        } else {
+          signin.hidden = false;
+          chip.hidden = true;
+          if (input && document.activeElement !== input) input.value = "";
+        }
+      }
+
+      function renderUserMenu(data) {
+        const panel = document.getElementById("user-menu-panel");
+        if (!panel) return;
+        const sched = data?.player_schedule;
+        const tz = data?.timezone || "Europe/London";
+        const upcoming = sched?.upcoming || [];
+        const past = (sched?.past || []).filter((p) => p.lineup_role === "confirmed");
+        const upcomingHtml = upcoming.length
+          ? upcoming
+              .map((g) => {
+                const label = fmtDate(g.date + "T12:00:00Z", tz);
+                const role =
+                  g.role === "confirmed"
+                    ? "Confirmed"
+                    : g.role === "backup"
+                      ? "Backup"
+                      : g.response === "yes"
+                        ? "Yes"
+                        : "Maybe";
+                return `<li>${label} · <strong>${role}</strong></li>`;
+              })
+              .join("")
+          : '<li class="muted">No upcoming Thursdays picked</li>';
+        const pastHtml = past.length
+          ? past
+              .slice(0, 8)
+              .map(
+                (g) =>
+                  `<li>${fmtDate(g.slot_date + "T12:00:00Z", tz)} · played</li>`,
+              )
+              .join("")
+          : '<li class="muted">Past confirmed games appear here</li>';
+        panel.innerHTML = `<h4>Upcoming</h4><ul>${upcomingHtml}</ul>
+          <h4>Recent Thursdays (confirmed Yes)</h4><ul>${pastHtml}</ul>
+          <button type="button" class="user-menu-switch" id="user-switch">Switch player</button>`;
+        document.getElementById("user-switch")?.addEventListener("click", () => {
+          panel.hidden = true;
+          clearPlayerIdentity();
+          document.getElementById("player-name")?.focus();
+        });
+      }
+
+      function initRosterName() {
+        const input = document.getElementById("player-name");
+        const list = document.getElementById("name-suggestions");
+        if (!input || !list) return;
+
+        syncUserChrome();
+        const saved = localStorage.getItem("padelPlayerName");
+        if (saved && rosterKeyForName(saved)) {
+          savePlayerIdentity(saved);
+        }
+
+        input.addEventListener("input", () => {
+          const q = input.value.trim();
+          if (q.length < 1) {
+            list.hidden = true;
+            return;
+          }
+          const matches = ROSTER.filter((n) =>
+            n.toLowerCase().startsWith(q.toLowerCase()),
+          );
+          if (!matches.length) {
+            list.hidden = true;
+            return;
+          }
+          list.innerHTML = matches
+            .map(
+              (n) =>
+                `<li><button type="button" data-name="${n}">${n}</button></li>`,
+            )
+            .join("");
+          list.hidden = false;
+          list.querySelectorAll("button").forEach((btn) => {
+            btn.onclick = () => {
+              savePlayerIdentity(btn.dataset.name);
+              input.value = "";
+              list.hidden = true;
+            };
+          });
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            const first = list.querySelector("button");
+            if (first) {
+              e.preventDefault();
+              savePlayerIdentity(first.dataset.name);
+              list.hidden = true;
+            } else if (savePlayerIdentity(input.value)) {
+              list.hidden = true;
+            }
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest(".name-signin")) list.hidden = true;
+          if (
+            !e.target.closest("#user-menu-btn") &&
+            !e.target.closest("#user-menu-panel")
+          ) {
+            document.getElementById("user-menu-panel").hidden = true;
+            document
+              .getElementById("user-menu-btn")
+              ?.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        function placeUserMenu() {
+          const panel = document.getElementById("user-menu-panel");
+          const chip = document.getElementById("user-menu-btn");
+          if (!panel || !chip || panel.hidden) return;
+          const margin = 12;
+          const rect = chip.getBoundingClientRect();
+          const width = Math.min(320, window.innerWidth - margin * 2);
+          let left = rect.right - width;
+          left = Math.max(margin, Math.min(left, window.innerWidth - margin - width));
+          const top = rect.bottom + 8;
+          panel.style.width = `${width}px`;
+          panel.style.left = `${left}px`;
+          panel.style.top = `${top}px`;
+          panel.style.maxHeight = `${Math.max(160, window.innerHeight - top - margin)}px`;
+        }
+
+        document.getElementById("user-menu-btn")?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const panel = document.getElementById("user-menu-panel");
+          const open = panel.hidden;
+          panel.hidden = !open;
+          document
+            .getElementById("user-menu-btn")
+            ?.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) placeUserMenu();
+        });
+        window.addEventListener("resize", placeUserMenu);
+      }
+
+      let pendingThursdayYes = null;
+      let thursdayBoardData = null;
+      const thursdayExpanded = new Set();
+
+      function escHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function personLine(p, role) {
+        const games =
+          p.recent_games == null
+            ? ""
+            : `<span class="person-meta">${p.recent_games} in 2 wks</span>`;
+        return `<li><span class="role-tag ${role}">${role === "confirmed" ? "Confirmed" : role === "backup" ? "Backup" : "Maybe"}</span>${escHtml(p.display_name)}${games}</li>`;
+      }
+
+      function renderThursdayRoster(row, mine) {
+        const r = row.roster;
+        if (!r) return "";
+        const open = thursdayExpanded.has(row.date);
+        const showSplit = (r.yes_count || 0) >= 5 || r.backup.length > 0;
+        const confirmed =
+          r.confirmed.length > 0
+            ? r.confirmed.map((p) => personLine(p, "confirmed")).join("")
+            : '<li class="empty">No confirmed Yes yet</li>';
+        const backup = r.backup.map((p) => personLine(p, "backup")).join("");
+        const maybe = r.maybe
+          .map(
+            (p) =>
+              `<li><span class="role-tag maybe">Maybe</span>${escHtml(p.display_name)}</li>`,
+          )
+          .join("");
+        const confirmYes =
+          mine.response === "maybe"
+            ? `<button type="button" class="confirm-yes" data-date="${row.date}">Confirm Yes</button>`
+            : "";
+        const why = r.priority_note
+          ? `<p class="why-note">${escHtml(r.priority_note)}</p>`
+          : "";
+        return `<div class="poll-roster" data-date="${row.date}" ${open ? "" : "hidden"}>
+          <p class="roster-format">${escHtml(r.format_label)} · ${r.days_until} day${r.days_until === 1 ? "" : "s"} away</p>
+          <h5>Confirmed (${r.target_players} spots)</h5>
+          <ul class="roster-list">${confirmed}</ul>
+          ${showSplit ? `<h5>Backup</h5><ul class="roster-list">${backup || '<li class="empty">No backup yet</li>'}</ul>` : ""}
+          ${maybe ? `<h5>Maybe</h5><ul class="roster-list">${maybe}</ul>` : ""}
+          ${why}
+          <button type="button" class="rules-link">Priority rules</button>
+          ${confirmYes}
+        </div>`;
+      }
+
+      document.getElementById("rules-modal-ok").onclick = () => {
+        document.getElementById("rules-modal").hidden = true;
+      };
+      document.getElementById("rules-modal").addEventListener("click", (e) => {
+        if (e.target.id === "rules-modal") e.currentTarget.hidden = true;
+      });
+
+      document.getElementById("yes-modal-cancel").onclick = () => {
+        document.getElementById("yes-modal").hidden = true;
+        pendingThursdayYes = null;
+        loadThursdayBoard();
+      };
+      document.getElementById("yes-modal-ok").onclick = async () => {
+        document.getElementById("yes-modal").hidden = true;
+        if (pendingThursdayYes) {
+          await saveThursdayRow(pendingThursdayYes.date, "yes", null, true);
+          pendingThursdayYes = null;
+        }
+      };
+
+      function thursdayLabel(dateStr, tz) {
+        return fmtDate(dateStr + "T12:00:00Z", tz);
+      }
+
+      function matchWeekCard() {
+        const games = [
+          { a: "Tim + Casey", sa: 6, b: "Spike + Matt", sb: 2 },
+          { a: "Tim + Matt", sa: 6, b: "Casey + Spike", sb: 6 },
+        ];
+        const rows = games
+          .map((game) => {
+            const aWin = game.sa > game.sb;
+            const bWin = game.sb > game.sa;
+            return `<div class="score-row"><span class="${aWin ? "win" : ""}">${escHtml(game.a)}</span><span class="scoreline">${game.sa}–${game.sb}</span><span class="${bWin ? "win" : ""}">${escHtml(game.b)}</span></div>`;
+          })
+          .join("");
+        return `<article class="played-card"><h3>Thu 5 Nov</h3>${rows}</article>`;
+      }
+
+      function renderPlayedHistory(data) {
+        const el = document.getElementById("played-history");
+        if (!el) return;
+        const played = data.played || [];
+        const playedHtml = played
+          .map(
+            (game) => `<article class="played-card">
+              <h3>${thursdayLabel(game.date, data.timezone)}</h3>
+              <p>${game.names.map((name) => escHtml(name)).join(", ")}</p>
+            </article>`,
+          )
+          .join("");
+        el.innerHTML =
+          `<p class="ios-section-label">Played</p>` +
+          matchWeekCard() +
+          playedHtml;
+      }
+
       const AVAIL_BOARDS = [
         {
           id: "padelmatch",
@@ -544,7 +1541,7 @@
         },
         {
           id: "padelmatch-either",
-          title: "Padel Match, 28 or 29 Dec",
+          title: "Padel Match",
           days: [
             { id: "dec28", label: "Mon 28 Dec" },
             { id: "dec29", label: "Tue 29 Dec" },
@@ -564,6 +1561,19 @@
       ];
       const AVAIL_KEY = "padel-local-thu-17-dec-v2";
 
+      function extraSection(id, title, note) {
+        return `<article class="ios-group extra-card" aria-label="${escHtml(title)}">
+          <div class="extra-head">
+            <div class="date-head-text">
+              <span class="poll-label">${escHtml(title)}</span>
+              <span class="date-sub">${escHtml(note)}</span>
+            </div>
+          </div>
+          <div class="ios-hairline"></div>
+          <div id="board-${id}"></div>
+        </article>`;
+      }
+
       function readAvail() {
         try {
           const saved = JSON.parse(localStorage.getItem(AVAIL_KEY) || "{}");
@@ -578,48 +1588,43 @@
       }
 
       function peopleFor(marks, board, day, start) {
-        return AVAIL_PEOPLE.filter(
-          (person) => marks[availKey(board, person, day, start)],
-        );
+        return ROSTER.filter((person) => marks[availKey(board, person, day, start)]);
       }
 
       function renderAvailability() {
         const marks = readAvail();
         for (const board of AVAIL_BOARDS) {
           const host = document.getElementById(`board-${board.id}`);
+          if (!host) continue;
           const byTime = board.starts.length > 1;
           const head = byTime
             ? `<tr><th class="who"></th>${board.days
                 .map(
                   (day) =>
-                    `<th colspan="${board.starts.length}">${escapeHtml(day.label)}</th>`,
+                    `<th colspan="${board.starts.length}">${escHtml(day.label)}</th>`,
                 )
                 .join("")}</tr>
                <tr><th class="who">Name</th>${board.days
                  .flatMap((day) =>
                    board.starts.map(
-                     (start) => `<th scope="col">${escapeHtml(start.label)}</th>`,
+                     (start) => `<th scope="col">${escHtml(start.label)}</th>`,
                    ),
                  )
                  .join("")}</tr>`
             : `<tr><th class="who">Name</th>${board.days
-                .map((day) => `<th scope="col">${escapeHtml(day.label)}</th>`)
+                .map((day) => `<th scope="col">${escHtml(day.label)}</th>`)
                 .join("")}</tr>`;
-          const rows = AVAIL_PEOPLE.map((person) => {
+          const rows = ROSTER.map((person) => {
             const cells = board.days
               .flatMap((day) =>
                 board.starts.map((start) => {
-                  const on = Boolean(
-                    marks[availKey(board.id, person, day.id, start.id)],
-                  );
-                  const when = byTime
-                    ? `${day.label} ${start.label}`
-                    : day.label;
-                  return `<td><button type="button" class="tick" aria-pressed="${on ? "true" : "false"}" aria-label="${escapeHtml(person)} ${escapeHtml(when)}" data-board="${board.id}" data-person="${escapeHtml(person)}" data-day="${day.id}" data-start="${start.id}">${on ? "Yes" : ""}</button></td>`;
+                  const on = Boolean(marks[availKey(board.id, person, day.id, start.id)]);
+                  const when = byTime ? `${day.label} ${start.label}` : day.label;
+                  return `<td><button type="button" class="tick" aria-pressed="${on ? "true" : "false"}" aria-label="${escHtml(person)} ${escHtml(when)}" data-board="${board.id}" data-person="${escHtml(person)}" data-day="${day.id}" data-start="${start.id}">${on ? "Yes" : ""}</button></td>`;
                 }),
               )
               .join("");
-            return `<tr><th class="who" scope="row">${escapeHtml(person)}</th>${cells}</tr>`;
+            return `<tr><th class="who" scope="row">${escHtml(person)}</th>${cells}</tr>`;
           }).join("");
           const summary = board.days
             .map((day) => {
@@ -627,30 +1632,338 @@
                 .map((start) => {
                   const names = peopleFor(marks, board.id, day.id, start.id);
                   const who = names.length
-                    ? escapeHtml(names.join(", "))
+                    ? escHtml(names.join(", "))
                     : `<span class="none">No one yet</span>`;
                   const when = byTime ? start.label : day.label;
-                  return `<p><span class="when">${escapeHtml(when)}</span> — ${who}</p>`;
+                  return `<p><span class="when">${escHtml(when)}</span> — ${who}</p>`;
                 })
                 .join("");
-              return byTime ? `<h3>${escapeHtml(day.label)}</h3>${lines}` : lines;
+              return byTime ? `<h3>${escHtml(day.label)}</h3>${lines}` : lines;
             })
             .join("");
-          host.innerHTML = `<article class="board" aria-label="${escapeHtml(board.title)}">
-            <div class="avail-scroll">
-              <table class="avail">
-                <thead>${head}</thead>
-                <tbody>${rows}</tbody>
-              </table>
-            </div>
-            <div class="slot-summary">${summary}</div>
-          </article>`;
+          host.innerHTML = `<div class="avail-scroll"><table class="avail"><thead>${head}</thead><tbody>${rows}</tbody></table></div><div class="extra-summary">${summary}</div>`;
         }
       }
 
-      document.getElementById("thursday-17").addEventListener("click", (event) => {
+      function thursdayResponseButtons(date, current) {
+        const opts = [
+          ["unavailable", "Can't"],
+          ["maybe", "Maybe"],
+          ["yes", "Yes"],
+        ];
+        return `<div class="ios-segmented-wrap"><div class="ios-segmented thursday-response-btns" data-date="${date}">${opts
+          .map(
+            ([v, label]) =>
+              `<button type="button" data-response="${v}" class="${current === v ? "active " + v : ""}">${label}</button>`,
+          )
+          .join("")}</div></div>`;
+      }
+
+      async function onThursdayResponsePick(date, response) {
+        const name = playerName();
+        if (!name) {
+          alert("Pick your name top-right first.");
+          return;
+        }
+        const mine = thursdayBoardData?.my_responses?.[date] || {
+          response: "unset",
+        };
+        const current = mine.response || "unset";
+        if (current === response) {
+          await saveThursdayRow(date, "unset", null, false);
+          return;
+        }
+        if (response === "yes") {
+          pendingThursdayYes = { date };
+          document.getElementById("yes-modal").hidden = false;
+          return;
+        }
+        await saveThursdayRow(date, response, null, false);
+      }
+
+      async function loadThursdayBoard() {
+        const res = await fetch(
+          `/api/thursday-board?player_key=${encodeURIComponent(playerKey())}`,
+        );
+        const data = await res.json();
+        const el = document.getElementById("thursday-board");
+        if (!res.ok) {
+          el.innerHTML = `<div class="err">${data.error || "Failed"}</div>`;
+          return;
+        }
+        thursdayBoardData = data;
+        renderUserMenu(data);
+        renderPlayedHistory(data);
+        document.getElementById("yes-modal-text").textContent =
+          data.yes_payment_message;
+
+        if (!data.thursdays.length) {
+          el.innerHTML =
+            '<div class="empty">No upcoming Thursdays in range.</div>';
+          return;
+        }
+
+        const thursdayCards = data.thursdays.map((row) => {
+                const mine = data.my_responses[row.date] || {
+                  response: "unset",
+                };
+                const resp = mine.response || "unset";
+                const expanded = thursdayExpanded.has(row.date);
+                const statusLabel =
+                  resp === "yes"
+                    ? "You: Yes"
+                    : resp === "maybe"
+                      ? "You: Maybe"
+                      : resp === "unavailable"
+                        ? "You: Can't"
+                        : null;
+                return {
+                  sort: row.date,
+                  html: `<article class="ios-group poll-date-row" data-date="${row.date}">
+                  <div class="date-head">
+                    <div class="date-head-text">
+                      <span class="poll-label">${thursdayLabel(row.date, data.timezone)}</span>
+                      <span class="date-sub">${statusLabel ? statusLabel + " · " : ""}${row.yes} yes</span>
+                    </div>
+                    <button type="button" class="poll-expand" data-date="${row.date}" aria-expanded="${expanded ? "true" : "false"}" aria-label="Show line-up">
+                      <span class="ios-chevron" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <div class="ios-hairline"></div>
+                  ${thursdayResponseButtons(row.date, resp)}
+                  ${renderThursdayRoster(row, mine)}
+                </article>`,
+                };
+              });
+        const extraCards = [
+          {
+            sort: "2026-12-21",
+            html: extraSection(
+              "padelmatch",
+              "Padel Match",
+              "Monday · 17:30 and 19:00",
+            ),
+          },
+          {
+            sort: "2026-12-27",
+            html: extraSection(
+              "padelsocial",
+              "Padel Social",
+              "27, 28 and 30 December",
+            ),
+          },
+          {
+            sort: "2026-12-28",
+            html: extraSection(
+              "padelmatch-either",
+              "Padel Match",
+              "28 or 29 December",
+            ),
+          },
+        ];
+        const merged = [...thursdayCards, ...extraCards].sort((a, b) =>
+          a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0,
+        );
+        el.innerHTML = `<p class="ios-section-label">Upcoming Thursdays</p>
+          <div class="ios-list" role="group" aria-label="Thursday dates">
+            ${merged.map((item) => item.html).join("")}
+          </div>`;
+        renderAvailability();
+
+        el.querySelectorAll(".thursday-response-btns button").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const date = btn.closest(".thursday-response-btns")?.dataset.date;
+            if (date) onThursdayResponsePick(date, btn.dataset.response);
+          });
+        });
+        el.querySelectorAll(".date-head").forEach((head) => {
+          head.addEventListener("click", () => {
+            const article = head.closest(".poll-date-row");
+            const date = article?.dataset.date;
+            const panel = article?.querySelector(".poll-roster");
+            const btn = article?.querySelector(".poll-expand");
+            if (!date || !panel) return;
+            const open = panel.hidden;
+            panel.hidden = !open;
+            btn?.setAttribute("aria-expanded", open ? "true" : "false");
+            if (open) thursdayExpanded.add(date);
+            else thursdayExpanded.delete(date);
+          });
+        });
+        el.querySelectorAll(".rules-link").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            document.getElementById("rules-modal").hidden = false;
+          });
+        });
+        el.querySelectorAll(".confirm-yes").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            pendingThursdayYes = { date: btn.dataset.date };
+            document.getElementById("yes-modal").hidden = false;
+          });
+        });
+      }
+
+      async function saveThursdayRow(
+        date,
+        response,
+        format,
+        yes_acknowledged,
+        opts = {},
+      ) {
+        const name = playerName();
+        if (!name || !playerKey()) {
+          alert("Pick your name top-right first.");
+          return;
+        }
+        const format_choice =
+          response === "yes" || response === "maybe" ? format : null;
+        const res = await fetch("/api/thursday-board", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            player_key: playerKey(),
+            display_name: name,
+            slot_date: date,
+            response,
+            format_choice,
+            yes_acknowledged: yes_acknowledged === true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Could not save");
+          await loadThursdayBoard();
+          return;
+        }
+        thursdayBoardData = data;
+        if (!opts.silent) await loadThursdayBoard();
+      }
+
+      function initDemoSwiper() {
+        const wrap = document.getElementById("demo-swiper-wrap");
+        const showBtn = document.getElementById("demo-show");
+        const track = document.getElementById("demo-track");
+        const swiper = document.getElementById("demo-swiper");
+        const dotsEl = document.getElementById("demo-dots");
+        if (!wrap || !track || !swiper || !dotsEl) return;
+
+        const hideDemo = () => {
+          localStorage.setItem("padelHideDemo", "1");
+          wrap.hidden = true;
+          if (showBtn) showBtn.hidden = false;
+        };
+        if (localStorage.getItem("padelHideDemo") === "1") {
+          wrap.hidden = true;
+          if (showBtn) showBtn.hidden = false;
+        }
+
+        document.getElementById("demo-swiper-close")?.addEventListener(
+          "click",
+          hideDemo,
+        );
+        showBtn?.addEventListener("click", () => {
+          localStorage.removeItem("padelHideDemo");
+          wrap.hidden = false;
+          showBtn.hidden = true;
+          goTo(0);
+        });
+
+        const slides = [...track.children];
+        let index = 0;
+        let startX = 0;
+        let deltaX = 0;
+        let dragging = false;
+
+        slides.forEach((_, i) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "demo-dot" + (i === 0 ? " active" : "");
+          dot.setAttribute("aria-label", `Slide ${i + 1}`);
+          dot.addEventListener("click", () => goTo(i));
+          dotsEl.appendChild(dot);
+        });
+        const dots = [...dotsEl.querySelectorAll(".demo-dot")];
+
+        function updateUi() {
+          track.style.transform = `translateX(-${index * 100}%)`;
+          dots.forEach((d, i) => d.classList.toggle("active", i === index));
+          const prev = document.getElementById("demo-prev");
+          const next = document.getElementById("demo-next");
+          if (prev) prev.disabled = index === 0;
+          if (next) next.disabled = index === slides.length - 1;
+        }
+
+        function goTo(i) {
+          index = Math.max(0, Math.min(slides.length - 1, i));
+          track.classList.remove("no-transition");
+          updateUi();
+        }
+
+        document.getElementById("demo-prev")?.addEventListener("click", () =>
+          goTo(index - 1),
+        );
+        document.getElementById("demo-next")?.addEventListener("click", () =>
+          goTo(index + 1),
+        );
+
+        function onStart(clientX) {
+          dragging = true;
+          startX = clientX;
+          deltaX = 0;
+          track.classList.add("no-transition");
+          swiper.classList.add("is-dragging");
+        }
+
+        function onMove(clientX) {
+          if (!dragging) return;
+          deltaX = clientX - startX;
+          const w = swiper.clientWidth || 1;
+          const offset = -index * 100 + (deltaX / w) * 100;
+          track.style.transform = `translateX(${offset}%)`;
+        }
+
+        function onEnd() {
+          if (!dragging) return;
+          dragging = false;
+          swiper.classList.remove("is-dragging");
+          track.classList.remove("no-transition");
+          const w = swiper.clientWidth || 1;
+          if (deltaX < -w * 0.18) goTo(index + 1);
+          else if (deltaX > w * 0.18) goTo(index - 1);
+          else updateUi();
+        }
+
+        swiper.addEventListener(
+          "touchstart",
+          (e) => onStart(e.touches[0].clientX),
+          { passive: true },
+        );
+        swiper.addEventListener(
+          "touchmove",
+          (e) => onMove(e.touches[0].clientX),
+          { passive: true },
+        );
+        swiper.addEventListener("touchend", () => onEnd());
+
+        swiper.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          onStart(e.clientX);
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (dragging) onMove(e.clientX);
+        });
+        window.addEventListener("mouseup", () => onEnd());
+
+        updateUi();
+      }
+
+      document.getElementById("thursday-board").addEventListener("click", (event) => {
         const button = event.target.closest("button.tick");
         if (!button) return;
+        event.stopPropagation();
         const marks = readAvail();
         const key = availKey(
           button.dataset.board,
@@ -664,9 +1977,10 @@
         renderAvailability();
       });
 
-      renderAvailability();
-      load();
-      setInterval(load, 5 * 60 * 1000);
+      initRosterName();
+      initDemoSwiper();
+      loadThursdayBoard();
+      setInterval(loadThursdayBoard, 30 * 1000);
     </script>
   </body>
 </html>
