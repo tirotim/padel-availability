@@ -348,11 +348,14 @@
       <section id="thursday-17" aria-labelledby="thursday-17-title">
         <h2 class="thursday-title" id="thursday-17-title">Thursday 17 Dec</h2>
         <p class="thursday-note">
-          Padel Match is Monday at 17:30 and 19:00. Padel Social is 27, 28, and 30 December.
+          Tick every day you are available. Padel Match on Monday is 17:30 and 19:00.
+          The other Padel Match is 28 or 29 December. Padel Social is 27, 28, and 30 December.
           Marks stay in this browser only.
         </p>
         <h2>Padel Match</h2>
         <div id="board-padelmatch"></div>
+        <h2>Padel Match, 28 or 29 Dec</h2>
+        <div id="board-padelmatch-either"></div>
         <h2>Padel Social</h2>
         <div id="board-padelsocial"></div>
       </section>
@@ -538,6 +541,15 @@
             { id: "1730", label: "17:30" },
             { id: "1900", label: "19:00" },
           ],
+        },
+        {
+          id: "padelmatch-either",
+          title: "Padel Match, 28 or 29 Dec",
+          days: [
+            { id: "dec28", label: "Mon 28 Dec" },
+            { id: "dec29", label: "Tue 29 Dec" },
+          ],
+          starts: [{ id: "day", label: "" }],
         },
         {
           id: "padelsocial",
