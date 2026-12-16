@@ -238,6 +238,98 @@
         border-radius: 8px;
         border: 1px solid #7f1d1d;
       }
+      .thursday-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-transform: none;
+        color: var(--text);
+        margin: 0 0 0.25rem;
+      }
+      .thursday-note {
+        margin: 0 0 1rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .board {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        overflow: hidden;
+      }
+      .avail-scroll {
+        overflow-x: auto;
+      }
+      table.avail {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+      table.avail th,
+      table.avail td {
+        padding: 0.4rem 0.3rem;
+        text-align: center;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      table.avail tr:last-child td {
+        border-bottom: none;
+      }
+      table.avail th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.72rem;
+      }
+      table.avail .who {
+        text-align: left;
+        font-weight: 600;
+        position: sticky;
+        left: 0;
+        background: var(--surface);
+        min-width: 5.5rem;
+      }
+      button.tick {
+        width: 2.4rem;
+        height: 1.8rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.tick[aria-pressed="true"] {
+        background: var(--accent-dim);
+        color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      }
+      .slot-summary {
+        padding: 0.75rem 1rem 0.9rem;
+        border-top: 1px solid var(--border);
+      }
+      .slot-summary h3 {
+        margin: 0.65rem 0 0.25rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .slot-summary h3:first-child {
+        margin-top: 0;
+      }
+      .slot-summary p {
+        margin: 0.15rem 0;
+        font-size: 0.88rem;
+      }
+      .slot-summary .when {
+        font-weight: 600;
+      }
+      .slot-summary .none {
+        color: var(--muted);
+      }
     </style>
   </head>
   <body>
@@ -252,6 +344,17 @@
       <section>
         <h2>Match week</h2>
         <div id="scores"></div>
+      </section>
+      <section id="thursday-17" aria-labelledby="thursday-17-title">
+        <h2 class="thursday-title" id="thursday-17-title">Thursday 17 Dec</h2>
+        <p class="thursday-note">
+          Who can play Monday and Tuesday, for 6pm, 7pm, and 8pm starts.
+          Marks stay in this browser only.
+        </p>
+        <h2>Group</h2>
+        <div id="board-group"></div>
+        <h2>Padel Social</h2>
+        <div id="board-padelsocial"></div>
       </section>
       <section>
         <h2>Matching slots</h2>
@@ -416,6 +519,114 @@
           .join("");
       }
 
+      const AVAIL_DAYS = [
+        { id: "mon", label: "Monday 14 Dec" },
+        { id: "tue", label: "Tuesday 15 Dec" },
+      ];
+      const AVAIL_STARTS = [
+        { id: "18", label: "6pm" },
+        { id: "19", label: "7pm" },
+        { id: "20", label: "8pm" },
+      ];
+      const AVAIL_PEOPLE = [
+        "Tim",
+        "Casey",
+        "Spike",
+        "Matt",
+        "Chris",
+        "Dave",
+        "Joe",
+        "Stuckey",
+      ];
+      const AVAIL_BOARDS = [
+        { id: "group", title: "Group" },
+        { id: "padelsocial", title: "Padel Social" },
+      ];
+      const AVAIL_KEY = "padel-local-thu-17-dec";
+
+      function readAvail() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(AVAIL_KEY) || "{}");
+          return saved && typeof saved === "object" ? saved : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function availKey(board, person, day, start) {
+        return [board, person, day, start].join("|");
+      }
+
+      function peopleFor(marks, board, day, start) {
+        return AVAIL_PEOPLE.filter(
+          (person) => marks[availKey(board, person, day, start)],
+        );
+      }
+
+      function renderAvailability() {
+        const marks = readAvail();
+        for (const board of AVAIL_BOARDS) {
+          const host = document.getElementById(`board-${board.id}`);
+          const head = AVAIL_DAYS.map(
+            (day) =>
+              `<th colspan="${AVAIL_STARTS.length}">${escapeHtml(day.label)}</th>`,
+          ).join("");
+          const times = AVAIL_DAYS.flatMap((day) =>
+            AVAIL_STARTS.map(
+              (start) => `<th scope="col">${escapeHtml(start.label)}</th>`,
+            ),
+          ).join("");
+          const rows = AVAIL_PEOPLE.map((person) => {
+            const cells = AVAIL_DAYS.flatMap((day) =>
+              AVAIL_STARTS.map((start) => {
+                const on = Boolean(marks[availKey(board.id, person, day.id, start.id)]);
+                return `<td><button type="button" class="tick" aria-pressed="${on ? "true" : "false"}" aria-label="${escapeHtml(person)} ${escapeHtml(day.label)} ${escapeHtml(start.label)}" data-board="${board.id}" data-person="${escapeHtml(person)}" data-day="${day.id}" data-start="${start.id}">${on ? "Yes" : ""}</button></td>`;
+              }),
+            ).join("");
+            return `<tr><th class="who" scope="row">${escapeHtml(person)}</th>${cells}</tr>`;
+          }).join("");
+          const summary = AVAIL_DAYS.map((day) => {
+            const lines = AVAIL_STARTS.map((start) => {
+              const names = peopleFor(marks, board.id, day.id, start.id);
+              const who = names.length
+                ? escapeHtml(names.join(", "))
+                : `<span class="none">No one yet</span>`;
+              return `<p><span class="when">${escapeHtml(start.label)}</span> — ${who}</p>`;
+            }).join("");
+            return `<h3>${escapeHtml(day.label)}</h3>${lines}`;
+          }).join("");
+          host.innerHTML = `<article class="board" aria-label="${escapeHtml(board.title)}">
+            <div class="avail-scroll">
+              <table class="avail">
+                <thead>
+                  <tr><th class="who"></th>${head}</tr>
+                  <tr><th class="who">Name</th>${times}</tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+            <div class="slot-summary">${summary}</div>
+          </article>`;
+        }
+      }
+
+      document.getElementById("thursday-17").addEventListener("click", (event) => {
+        const button = event.target.closest("button.tick");
+        if (!button) return;
+        const marks = readAvail();
+        const key = availKey(
+          button.dataset.board,
+          button.dataset.person,
+          button.dataset.day,
+          button.dataset.start,
+        );
+        if (marks[key]) delete marks[key];
+        else marks[key] = true;
+        localStorage.setItem(AVAIL_KEY, JSON.stringify(marks));
+        renderAvailability();
+      });
+
+      renderAvailability();
       load();
       setInterval(load, 5 * 60 * 1000);
     </script>
