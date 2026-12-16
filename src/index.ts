@@ -4,9 +4,11 @@ import { runAvailabilitySync, type Env as SyncEnv } from "./sync";
 import {
   getMeta,
   latestPollRun,
+  listAvailabilityMarks,
   listMatchScores,
   listMatchedSlots,
   listPlayerNames,
+  setAvailabilityMark,
 } from "./supabase";
 
 type Env = SyncEnv & {
@@ -26,16 +28,22 @@ export default {
       return json({ rules: BOOKING_RULES });
     }
 
+    if (request.method === "OPTIONS" && url.pathname.startsWith("/api/")) {
+      return new Response(null, { status: 204, headers: corsHeaders() });
+    }
+
     if (url.pathname === "/api/availability" && request.method === "GET") {
       try {
         requireSupabase(env);
-        const [slots, lastPoll, disclaimers, names, scores] = await Promise.all([
-          listMatchedSlots(env),
-          latestPollRun(env),
-          getMeta(env, "disclaimers"),
-          optional(listPlayerNames(env), [] as string[]),
-          optional(listMatchScores(env), []),
-        ]);
+        const [slots, lastPoll, disclaimers, names, scores, marks] =
+          await Promise.all([
+            listMatchedSlots(env),
+            latestPollRun(env),
+            getMeta(env, "disclaimers"),
+            optional(listPlayerNames(env), [] as string[]),
+            optional(listMatchScores(env), []),
+            optional(listAvailabilityMarks(env), {} as Record<string, boolean>),
+          ]);
         return json({
           venue: env.VENUE_NAME,
           timezone: env.TIMEZONE,
@@ -45,9 +53,47 @@ export default {
           disclaimers: Array.isArray(disclaimers) ? disclaimers : [],
           names,
           scores,
+          marks,
           lastPoll,
           slots,
         });
+      } catch (err) {
+        return json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    }
+
+    if (url.pathname === "/api/marks" && request.method === "POST") {
+      try {
+        requireSupabase(env);
+        const body = (await request.json()) as {
+          board?: string;
+          person?: string;
+          day?: string;
+          start?: string;
+          available?: boolean;
+        };
+        const boardId = body.board?.trim() ?? "";
+        const person = body.person?.trim() ?? "";
+        const dayId = body.day?.trim() ?? "";
+        const startId = body.start?.trim() ?? "";
+        if (!boardId || !person || !dayId || !startId) {
+          return json(
+            { error: "Body must include board, person, day, and start" },
+            400,
+          );
+        }
+        await setAvailabilityMark(env, {
+          boardId,
+          person,
+          dayId,
+          startId,
+          available: Boolean(body.available),
+        });
+        const marks = await listAvailabilityMarks(env);
+        return json({ ok: true, marks });
       } catch (err) {
         return json(
           { error: err instanceof Error ? err.message : String(err) },
@@ -138,12 +184,21 @@ function requireSupabase(env: Env): void {
   }
 }
 
+function corsHeaders(): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Poll-Secret",
+  };
+}
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      ...corsHeaders(),
     },
   });
 }

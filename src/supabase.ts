@@ -155,6 +155,80 @@ export async function listPlayerNames(env: SupabaseEnv): Promise<string[]> {
   return rows.map((row) => row.name);
 }
 
+export async function listAvailabilityMarks(
+  env: SupabaseEnv,
+): Promise<Record<string, boolean>> {
+  const params = new URLSearchParams({
+    select: "mark_key",
+  });
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/availability_marks?${params}`,
+    { headers: headers(env) },
+  );
+  if (!res.ok) {
+    throw new Error(`Supabase availability_marks select: ${await res.text()}`);
+  }
+  const rows = (await res.json()) as { mark_key: string }[];
+  const marks: Record<string, boolean> = {};
+  for (const row of rows) {
+    marks[row.mark_key] = true;
+  }
+  return marks;
+}
+
+export async function setAvailabilityMark(
+  env: SupabaseEnv,
+  input: {
+    boardId: string;
+    person: string;
+    dayId: string;
+    startId: string;
+    available: boolean;
+  },
+): Promise<void> {
+  const markKey = [
+    input.boardId,
+    input.person,
+    input.dayId,
+    input.startId,
+  ].join("|");
+
+  if (input.available) {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/availability_marks?on_conflict=mark_key`,
+      {
+        method: "POST",
+        headers: headers(env, {
+          Prefer: "resolution=merge-duplicates,return=minimal",
+        }),
+        body: JSON.stringify({
+          mark_key: markKey,
+          board_id: input.boardId,
+          person: input.person,
+          day_id: input.dayId,
+          start_id: input.startId,
+          updated_at: new Date().toISOString(),
+        }),
+      },
+    );
+    if (!res.ok) {
+      throw new Error(`Supabase availability_marks upsert: ${await res.text()}`);
+    }
+    return;
+  }
+
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/availability_marks?mark_key=eq.${encodeURIComponent(markKey)}`,
+    {
+      method: "DELETE",
+      headers: headers(env, { Prefer: "return=minimal" }),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`Supabase availability_marks delete: ${await res.text()}`);
+  }
+}
+
 export async function getMeta(
   env: SupabaseEnv,
   key: string,

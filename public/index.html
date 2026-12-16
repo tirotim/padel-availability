@@ -350,7 +350,7 @@
         <p class="thursday-note">
           Tick every day you are available. Padel Match on Monday is 17:30 and 19:00.
           The other Padel Match is 28 or 29 December. Padel Social is 27, 28, and 30 December.
-          Marks stay in this browser only.
+          Marks sync across web and CourtMate.
         </p>
         <h2>Padel Match</h2>
         <div id="board-padelmatch"></div>
@@ -477,6 +477,10 @@
         renderRules(data.rules || []);
         renderNames(data.names || []);
         renderScores(data.scores || []);
+        if (data.marks && typeof data.marks === "object") {
+          localStorage.setItem(AVAIL_KEY, JSON.stringify(data.marks));
+          renderAvailability();
+        }
 
         const lp = data.lastPoll;
         const polled = lp?.finished_at
@@ -648,20 +652,33 @@
         }
       }
 
-      document.getElementById("thursday-17").addEventListener("click", (event) => {
+      document.getElementById("thursday-17").addEventListener("click", async (event) => {
         const button = event.target.closest("button.tick");
         if (!button) return;
         const marks = readAvail();
-        const key = availKey(
-          button.dataset.board,
-          button.dataset.person,
-          button.dataset.day,
-          button.dataset.start,
-        );
-        if (marks[key]) delete marks[key];
-        else marks[key] = true;
+        const { board, person, day, start } = button.dataset;
+        const key = availKey(board, person, day, start);
+        const available = !marks[key];
+        if (available) marks[key] = true;
+        else delete marks[key];
         localStorage.setItem(AVAIL_KEY, JSON.stringify(marks));
         renderAvailability();
+        try {
+          const res = await fetch("/api/marks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ board, person, day, start, available }),
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload.marks && typeof payload.marks === "object") {
+              localStorage.setItem(AVAIL_KEY, JSON.stringify(payload.marks));
+              renderAvailability();
+            }
+          }
+        } catch (err) {
+          console.error("Failed to sync availability mark:", err);
+        }
       });
 
       renderAvailability();
